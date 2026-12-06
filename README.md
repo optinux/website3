@@ -3,8 +3,8 @@ next iteration now using astro instead of plain css and html
 
 largely based on [slate-blog](https://github.com/SlateDesign/slate-blog)
 
-1. ``npm install``
+1. `bun install`
 
-2. ``npm run dev``
+2. `bun run dev`
 
-3. ``npm run build`` (optional)
+3. `bun run build` (optional)

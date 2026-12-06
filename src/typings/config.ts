@@ -1,6 +1,6 @@
 import type { SitemapOptions } from '@astrojs/sitemap';
 
-export const languages = ['zh-CN', 'en-US'] as const;
+export const languages = ['en-US'] as const;
 export type LangType = (typeof languages)[number];
 
 export const theme = ['auto', 'light', 'dark'] as const;
@@ -54,12 +54,6 @@ export interface SlateConfig {
   readTime?: boolean;
   /** Whether to show last modified time */
   lastModified?: boolean;
-  /** Docsearch configuration */
-  algolia?: {
-    appId: string;
-    apiKey: string;
-    indexName: string;
-  };
   /** Website footer configuration */
   footer?: {
     copyright: string;

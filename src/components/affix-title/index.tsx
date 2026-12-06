@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import classNames from 'classnames';
 
 export interface AffixTitleProps {
@@ -9,7 +9,6 @@ export interface AffixTitleProps {
 
 const AffixTitle = (props: AffixTitleProps) => {
   const { title, offsetTop = 320 } = props;
-  const affixTitleRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   const classes = classNames(
@@ -33,7 +32,6 @@ const AffixTitle = (props: AffixTitleProps) => {
 
   return (
     <div
-      ref={affixTitleRef}
       className={classes}
     >
       <div className="mx-auto flex items-center justify-between px-4 max-w-180">

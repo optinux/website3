@@ -25,11 +25,6 @@
     @apply text-indigo11 decoration-indigo6 underline-offset-4 transition-all hover:underline;
   }
 
-  /* a::after{
-    @apply text-slate8 mx-0.5;
-    content: '↗';
-  } */
-
   img {
     @apply border-slate6 mx-auto my-8 w-full rounded-2xl border;
   }
@@ -125,30 +120,6 @@
 
   .expressive-code {
     @apply mb-6;
-  }
-
-  heti-spacing {
-    @apply inline;
-  }
-
-  .heti-spacing-start {
-    @apply me-[0.25em];
-  }
-
-  .heti-spacing-end {
-    @apply ms-[0.25em];
-  }
-
-  heti-adjacent {
-    @apply inline;
-  }
-
-  .heti-adjacent-half {
-    @apply me-[-0.5em];
-  }
-
-  .heti-adjacent-quarter {
-    @apply me-[-0.25em];
   }
 
   /* 两张图片分栏 */

@@ -1,9 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import i18next from '@/i18n';
-import Search from '@/components/search';
 import PageLayout from '@/components/layouts/PageLayout.astro';
-// import Button from '@/components/button';
 import slateConfig from '~@/slate.config';
 
 const postCollection = await getCollection('post', ({ data }) => {
@@ -26,7 +23,7 @@ const tagCounts = postCollection.reduce<Record<string, number>>(
     return res;
   },
   {
-    [i18next.t('common.all')]: postCollection.length,
+    All: postCollection.length,
   },
 );
 
@@ -51,10 +48,6 @@ const posts = [...postCollection]
       {slateConfig.title}
     </h3>
     <p class="text-xl text-slate10">{slateConfig.description}</p>
-    <Search
-      client:only="react"
-      className="absolute right-0 top-1/2 -translate-y-1/2"
-    />
   </section>
 
   <section class="mb-16">
@@ -75,7 +68,6 @@ const posts = [...postCollection]
         ))
       }
     </div>
-    <!-- <Button className='m-auto mt-6' block> More </Button> -->
   </section>
 
   <!-- S 标签 -->

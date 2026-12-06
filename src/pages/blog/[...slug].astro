@@ -1,7 +1,6 @@
 ---
 import dayjs from 'dayjs';
 import { type CollectionEntry, getCollection } from 'astro:content';
-import i18next from '@/i18n';
 import PageLayout from '@/components/layouts/PageLayout.astro';
 import ArticleJsonLd from '@/components/json-ld/article.astro';
 import Button from '@/components/button';
@@ -66,9 +65,7 @@ const formattedPubDate = pubDate.isSame(dayjs(), 'year')
         {
           slateConfig.readTime && (
             <div>
-              {i18next.t('blog.readingTime', {
-                minutes: remarkPluginFrontmatter.minutesRead,
-              })}
+              {`${remarkPluginFrontmatter.minutesRead} Min Read`}
             </div>
           )
         }
@@ -78,7 +75,7 @@ const formattedPubDate = pubDate.isSame(dayjs(), 'year')
     {
       slateConfig.lastModified && (
         <div class="text-slate8">
-          {i18next.t('blog.lastModified')} {lastModified}
+          Last edited {lastModified}
         </div>
       )
     }
@@ -94,13 +91,9 @@ const formattedPubDate = pubDate.isSame(dayjs(), 'year')
   <!-- E 目录 -->
 </PageLayout>
 
-<script src="//unpkg.com/heti/umd/heti-addon.min.js" is:inline></script>
 <script>
   const backBtn = document.getElementById('back');
   backBtn?.addEventListener('click', () => {
     window.location.href = '/';
   });
-
-  const heti = new Heti('.blog-content');
-  heti.autoSpacing();
 </script>

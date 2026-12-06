@@ -47,7 +47,7 @@ export async function GET(context) {
     rssOptions.customData = `<follow_challenge>
       <feedId>${slateConfig.follow.feedId}</feedId>
       <userId>${slateConfig.follow.userId}</userId>
-    </follow challenge>`;
+    </follow_challenge>`;
   }
 
   return rss(rssOptions);

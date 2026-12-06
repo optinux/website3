@@ -31,7 +31,6 @@ function generateAstroConfigure() {
         remarkGemoji,
         remarkMath,
         codeImport,
-        // [codesandbox, { mode: 'button' }],
         remarkBlockContainers,
       ],
       rehypePlugins: [rehypeKatex, rehypeFigure],
