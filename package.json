@@ -17,6 +17,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "bun run tsc && astro check && astro build",
+    "watch": "bun scripts/watch.ts",
     "preview": "astro preview",
     "astro": "astro",
     "tsc": "tsc --noEmit",
