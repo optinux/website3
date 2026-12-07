@@ -39,11 +39,6 @@ const isAbout = currentPath === '/about';
       aria-label={`${slateConfig.title} (scroll to change accent color)`}
       class="pfp-link relative block h-full w-full rounded-full"
     >
-      <span
-        class="pfp-ripple pointer-events-none absolute -inset-0.5 rounded-full"
-        data-accent-ripple
-        aria-hidden="true"
-      />
       <img
         class="pfp-avatar border-ctp-base bg-ctp-mantle outline-ctp-surface1 group-hover:outline-ctp-accent relative block h-full w-full rounded-full border-2 object-cover shadow-xs outline-1 transition-all duration-300"
         src={avatar}
@@ -152,15 +147,6 @@ const isAbout = currentPath === '/about';
     transform: translateY(2.5px) scale(1.06);
   }
 
-  .pfp-ripple {
-    opacity: 0;
-    border: 1.5px solid var(--ctp-accent);
-  }
-
-  .pfp-ripple.is-pulsing {
-    animation: pfp-accent-pulse 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
   .pfp-accent-badge {
     opacity: 0;
     transform: translateX(-4px);
@@ -174,25 +160,10 @@ const isAbout = currentPath === '/about';
     transform: translateX(0);
   }
 
-  @keyframes pfp-accent-pulse {
-    0% {
-      opacity: 0.65;
-      transform: scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.24);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .pfp-chevron,
     .pfp-accent-badge {
       transition: opacity 150ms ease;
-    }
-
-    .pfp-ripple.is-pulsing {
-      animation: none;
     }
   }
 </style>
@@ -209,7 +180,6 @@ const isAbout = currentPath === '/about';
   if (picker) {
     const upChevron = picker.querySelector<HTMLElement>('[data-chevron-up]');
     const downChevron = picker.querySelector<HTMLElement>('[data-chevron-down]');
-    const ripple = picker.querySelector<HTMLElement>('[data-accent-ripple]');
     const badge = picker.querySelector<HTMLElement>('[data-accent-badge]');
 
     const getCurrentIndex = (): number => {
@@ -245,13 +215,6 @@ const isAbout = currentPath === '/about';
       }, 950);
     };
 
-    const pulseRipple = () => {
-      if (!ripple) return;
-      ripple.classList.remove('is-pulsing');
-      void ripple.offsetWidth;
-      ripple.classList.add('is-pulsing');
-    };
-
     const nudgeChevron = (direction: 1 | -1) => {
       const target = direction > 0 ? downChevron : upChevron;
       if (!target) return;
@@ -284,7 +247,6 @@ const isAbout = currentPath === '/about';
 
       syncBounds();
       nudgeChevron(direction);
-      pulseRipple();
       showBadge(accent);
     };
 
