@@ -1,18 +1,10 @@
 export const CATPPUCCIN_ACCENTS = [
+  'teal',
+  'lavender',
   'mauve',
   'pink',
-  'flamingo',
-  'rosewater',
-  'red',
   'maroon',
-  'peach',
   'yellow',
-  'green',
-  'teal',
-  'sky',
-  'sapphire',
-  'blue',
-  'lavender',
 ] as const;
 
 export type CatppuccinAccent = (typeof CATPPUCCIN_ACCENTS)[number];

@@ -18,12 +18,13 @@ const isAbout = currentPath === '/about';
     class="pfp-accent-picker group relative h-14 w-14 shrink-0"
     data-accent-picker
   >
-    <span
-      class="pfp-chevron pfp-chevron-up pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2"
+    <button
+      type="button"
+      class="pfp-chevron pfp-chevron-up absolute -top-5 left-1/2 flex h-5 w-11 -translate-x-1/2 cursor-pointer items-center justify-center"
       data-chevron-up
-      aria-hidden="true"
+      aria-label="Previous accent color"
     >
-      <svg width="18" height="8" viewBox="0 0 18 8" fill="none">
+      <svg width="18" height="8" viewBox="0 0 18 8" fill="none" aria-hidden="true">
         <path
           d="M2 6.5L9 1.5L16 6.5"
           stroke="currentColor"
@@ -32,27 +33,28 @@ const isAbout = currentPath === '/about';
           stroke-linejoin="round"
         />
       </svg>
-    </span>
+    </button>
 
     <a
       href="/"
-      aria-label={`${slateConfig.title} (scroll to change accent color)`}
+      aria-label={`${slateConfig.title} (scroll or swipe to change accent color)`}
       class="pfp-link relative block h-full w-full rounded-full"
     >
       <img
-        class="pfp-avatar border-ctp-base bg-ctp-mantle outline-ctp-surface1 group-hover:outline-ctp-accent relative block h-full w-full rounded-full border-2 object-cover shadow-xs outline-1 transition-all duration-300"
+        class="pfp-avatar border-ctp-base bg-ctp-mantle outline-ctp-surface1 group-hover:outline-ctp-accent relative block h-full w-full rounded-full border-2 object-cover shadow-xs outline-1 transition-all duration-150"
         src={avatar}
         alt={slateConfig.title}
         draggable="false"
       />
     </a>
 
-    <span
-      class="pfp-chevron pfp-chevron-down pointer-events-none absolute -bottom-3.5 left-1/2 -translate-x-1/2"
+    <button
+      type="button"
+      class="pfp-chevron pfp-chevron-down absolute -bottom-5 left-1/2 flex h-5 w-11 -translate-x-1/2 cursor-pointer items-center justify-center"
       data-chevron-down
-      aria-hidden="true"
+      aria-label="Next accent color"
     >
-      <svg width="18" height="8" viewBox="0 0 18 8" fill="none">
+      <svg width="18" height="8" viewBox="0 0 18 8" fill="none" aria-hidden="true">
         <path
           d="M2 1.5L9 6.5L16 1.5"
           stroke="currentColor"
@@ -61,14 +63,14 @@ const isAbout = currentPath === '/about';
           stroke-linejoin="round"
         />
       </svg>
-    </span>
+    </button>
 
     <span
-      class="pfp-accent-badge text-ctp-accent pointer-events-none absolute top-1/2 left-full ml-3 -translate-y-1/2 text-xs font-medium whitespace-nowrap"
+      class="pfp-accent-badge bg-ctp-accent ring-ctp-accent/25 pointer-events-none absolute top-1/2 left-full ml-3 h-2.5 w-2.5 -translate-y-1/2 rounded-full ring-2"
       data-accent-badge
       aria-live="polite"
     >
-      mauve
+      <span class="sr-only" data-accent-label>mauve</span>
     </span>
   </div>
 
@@ -105,7 +107,15 @@ const isAbout = currentPath === '/about';
 </header>
 
 <style>
-  .pfp-accent-picker:hover .pfp-avatar {
+  .pfp-accent-picker {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pfp-accent-picker:hover .pfp-avatar,
+  .pfp-accent-picker.is-active .pfp-avatar {
+    outline-color: var(--ctp-accent);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--ctp-accent) 22%, transparent);
   }
 
@@ -113,9 +123,13 @@ const isAbout = currentPath === '/about';
     color: var(--ctp-overlay2);
     opacity: 0;
     transition:
-      opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 240ms ease;
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 140ms ease;
+  }
+
+  .pfp-chevron[data-disabled='true'] {
+    cursor: default;
   }
 
   .pfp-chevron-up {
@@ -127,37 +141,52 @@ const isAbout = currentPath === '/about';
   }
 
   .pfp-accent-picker:hover .pfp-chevron,
-  .pfp-accent-picker:focus-within .pfp-chevron {
+  .pfp-accent-picker:focus-within .pfp-chevron,
+  .pfp-accent-picker.is-active .pfp-chevron {
     opacity: 0.85;
     transform: translateY(0) scale(1);
     color: var(--ctp-accent);
   }
 
   .pfp-accent-picker:hover .pfp-chevron[data-disabled='true'],
-  .pfp-accent-picker:focus-within .pfp-chevron[data-disabled='true'] {
+  .pfp-accent-picker:focus-within .pfp-chevron[data-disabled='true'],
+  .pfp-accent-picker.is-active .pfp-chevron[data-disabled='true'] {
     opacity: 0.25;
     color: var(--ctp-overlay1);
   }
 
-  .pfp-accent-picker:hover .pfp-chevron-up.is-nudged {
+  @media (hover: none), (pointer: coarse) {
+    .pfp-chevron {
+      opacity: 0.55;
+      transform: translateY(0) scale(1);
+      color: var(--ctp-accent);
+    }
+
+    .pfp-chevron[data-disabled='true'] {
+      opacity: 0.2;
+      color: var(--ctp-overlay1);
+    }
+  }
+
+  .pfp-accent-picker .pfp-chevron-up.is-nudged {
     transform: translateY(-2.5px) scale(1.06);
   }
 
-  .pfp-accent-picker:hover .pfp-chevron-down.is-nudged {
+  .pfp-accent-picker .pfp-chevron-down.is-nudged {
     transform: translateY(2.5px) scale(1.06);
   }
 
   .pfp-accent-badge {
     opacity: 0;
-    transform: translateX(-4px);
+    transform: translateX(-4px) scale(0.75);
     transition:
-      opacity 200ms ease,
-      transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 140ms ease,
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .pfp-accent-badge.is-visible {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -181,13 +210,14 @@ const isAbout = currentPath === '/about';
     const upChevron = picker.querySelector<HTMLElement>('[data-chevron-up]');
     const downChevron = picker.querySelector<HTMLElement>('[data-chevron-down]');
     const badge = picker.querySelector<HTMLElement>('[data-accent-badge]');
+    const badgeLabel = picker.querySelector<HTMLElement>('[data-accent-label]');
 
     const getCurrentIndex = (): number => {
       const active = document.documentElement.dataset.accent ?? null;
       if (isCatppuccinAccent(active)) {
         return CATPPUCCIN_ACCENTS.indexOf(active);
       }
-      return 0;
+      return CATPPUCCIN_ACCENTS.indexOf(DEFAULT_ACCENT);
     };
 
     let currentIndex = getCurrentIndex();
@@ -198,21 +228,22 @@ const isAbout = currentPath === '/about';
     let lastStepAt = 0;
 
     const syncBounds = () => {
-      upChevron?.setAttribute('data-disabled', String(currentIndex <= 0));
-      downChevron?.setAttribute(
-        'data-disabled',
-        String(currentIndex >= CATPPUCCIN_ACCENTS.length - 1),
-      );
+      const atStart = currentIndex <= 0;
+      const atEnd = currentIndex >= CATPPUCCIN_ACCENTS.length - 1;
+      upChevron?.setAttribute('data-disabled', String(atStart));
+      upChevron?.setAttribute('aria-disabled', String(atStart));
+      downChevron?.setAttribute('data-disabled', String(atEnd));
+      downChevron?.setAttribute('aria-disabled', String(atEnd));
     };
 
     const showBadge = (accent: CatppuccinAccent) => {
       if (!badge) return;
-      badge.textContent = accent;
+      if (badgeLabel) badgeLabel.textContent = accent;
       badge.classList.add('is-visible');
       window.clearTimeout(badgeTimer);
       badgeTimer = window.setTimeout(() => {
         badge.classList.remove('is-visible');
-      }, 950);
+      }, 800);
     };
 
     const nudgeChevron = (direction: 1 | -1) => {
@@ -224,7 +255,7 @@ const isAbout = currentPath === '/about';
       window.clearTimeout(nudgeTimer);
       nudgeTimer = window.setTimeout(() => {
         target.classList.remove('is-nudged');
-      }, 170);
+      }, 110);
     };
 
     const setAccentIndex = (nextIndex: number, direction: 1 | -1) => {
@@ -239,10 +270,14 @@ const isAbout = currentPath === '/about';
       const accent = CATPPUCCIN_ACCENTS[currentIndex];
       document.documentElement.dataset.accent = accent;
 
-      if (accent === DEFAULT_ACCENT) {
-        localStorage.removeItem('accent');
-      } else {
-        localStorage.setItem('accent', accent);
+      try {
+        if (accent === DEFAULT_ACCENT) {
+          localStorage.removeItem('accent');
+        } else {
+          localStorage.setItem('accent', accent);
+        }
+      } catch {
+        // Ignore storage write failures.
       }
 
       syncBounds();
@@ -252,8 +287,16 @@ const isAbout = currentPath === '/about';
 
     syncBounds();
 
-    const STEP_THRESHOLD = 42;
-    const STEP_COOLDOWN_MS = 105;
+    upChevron?.addEventListener('click', () => {
+      setAccentIndex(currentIndex - 1, -1);
+    });
+
+    downChevron?.addEventListener('click', () => {
+      setAccentIndex(currentIndex + 1, 1);
+    });
+
+    const STEP_THRESHOLD = 24;
+    const STEP_COOLDOWN_MS = 45;
 
     picker.addEventListener(
       'wheel',
@@ -284,6 +327,90 @@ const isAbout = currentPath === '/about';
         }
       },
       { passive: false },
+    );
+
+    const TOUCH_STEP_PX = 16;
+    const DRAG_THRESHOLD_PX = 8;
+    let isTouching = false;
+    let touchStartY = 0;
+    let touchLastY = 0;
+    let touchAccum = 0;
+    let touchMoved = false;
+    let suppressClick = false;
+    let suppressClickTimer: number | undefined;
+
+    picker.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        isTouching = true;
+        touchStartY = e.touches[0].clientY;
+        touchLastY = touchStartY;
+        touchAccum = 0;
+        touchMoved = false;
+        picker.classList.add('is-active');
+      },
+      { passive: true },
+    );
+
+    picker.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!isTouching || e.touches.length !== 1) return;
+        const y = e.touches[0].clientY;
+        const dy = y - touchLastY;
+        touchLastY = y;
+
+        if (!touchMoved && Math.abs(y - touchStartY) >= DRAG_THRESHOLD_PX) {
+          touchMoved = true;
+        }
+
+        if (!touchMoved) return;
+
+        e.preventDefault();
+        if (dy === 0) return;
+
+        if (touchAccum !== 0 && Math.sign(dy) !== Math.sign(touchAccum)) {
+          touchAccum = 0;
+        }
+
+        touchAccum += dy;
+        while (Math.abs(touchAccum) >= TOUCH_STEP_PX) {
+          const direction: 1 | -1 = touchAccum > 0 ? 1 : -1;
+          touchAccum -= direction * TOUCH_STEP_PX;
+          setAccentIndex(currentIndex + direction, direction);
+        }
+      },
+      { passive: false },
+    );
+
+    const endTouch = () => {
+      if (!isTouching) return;
+      isTouching = false;
+      picker.classList.remove('is-active');
+      if (touchMoved) {
+        suppressClick = true;
+        window.clearTimeout(suppressClickTimer);
+        suppressClickTimer = window.setTimeout(() => {
+          suppressClick = false;
+        }, 350);
+      }
+    };
+
+    picker.addEventListener('touchend', endTouch, { passive: true });
+    picker.addEventListener('touchcancel', endTouch, { passive: true });
+
+    // Prevent trailing link/button click after a vertical touch drag.
+    picker.addEventListener(
+      'click',
+      (e) => {
+        if (!suppressClick) return;
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = false;
+        window.clearTimeout(suppressClickTimer);
+      },
+      true,
     );
   }
 </script>

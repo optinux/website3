@@ -85,23 +85,15 @@
 }
 
 /* Accent overrides (automatically resolve to Latte or Mocha flavor) */
+:root[data-accent='teal'] { --ctp-accent: var(--ctp-teal); }
+:root[data-accent='lavender'] { --ctp-accent: var(--ctp-lavender); }
 :root[data-accent='mauve'] { --ctp-accent: var(--ctp-mauve); }
 :root[data-accent='pink'] { --ctp-accent: var(--ctp-pink); }
-:root[data-accent='flamingo'] { --ctp-accent: var(--ctp-flamingo); }
-:root[data-accent='rosewater'] { --ctp-accent: var(--ctp-rosewater); }
-:root[data-accent='red'] { --ctp-accent: var(--ctp-red); }
 :root[data-accent='maroon'] { --ctp-accent: var(--ctp-maroon); }
-:root[data-accent='peach'] { --ctp-accent: var(--ctp-peach); }
 :root[data-accent='yellow'] { --ctp-accent: var(--ctp-yellow); }
-:root[data-accent='green'] { --ctp-accent: var(--ctp-green); }
-:root[data-accent='teal'] { --ctp-accent: var(--ctp-teal); }
-:root[data-accent='sky'] { --ctp-accent: var(--ctp-sky); }
-:root[data-accent='sapphire'] { --ctp-accent: var(--ctp-sapphire); }
-:root[data-accent='blue'] { --ctp-accent: var(--ctp-blue); }
-:root[data-accent='lavender'] { --ctp-accent: var(--ctp-lavender); }
 
 html.accent-ready {
-  transition: --ctp-accent 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: --ctp-accent 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -134,6 +126,10 @@ html.accent-ready {
   --container-180: 45rem;
   --padding-18: 4.5rem;
   --transition-property-left: left;
+}
+
+html {
+  background-color: var(--ctp-base);
 }
 
 body {

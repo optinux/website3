@@ -30,15 +30,20 @@ const defaultAccent = DEFAULT_ACCENT;
 <html lang={slateConfig.lang}>
   <head>
     <HeadMeta title={fullTitle} description={description} image={image} />
-    <slot name="json-ld">
-      <JsonLd title={fullTitle} description={description} image={image} />
-    </slot>
     <script
       is:inline
+      data-cfasync="false"
       define:vars={{ defaultThemeMode, validAccents, defaultAccent }}
     >
       (() => {
-        const storedTheme = localStorage.getItem('theme');
+        let storedTheme = null;
+        let storedAccent = null;
+        try {
+          storedTheme = localStorage.getItem('theme');
+          storedAccent = localStorage.getItem('accent');
+        } catch {
+          // Storage may be unavailable in restricted contexts.
+        }
         const pref =
           storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'auto'
             ? storedTheme
@@ -53,8 +58,9 @@ const defaultAccent = DEFAULT_ACCENT;
         root.classList.toggle('dark', resolved === 'dark');
         root.classList.toggle('light', resolved === 'light');
         root.dataset.theme = resolved;
+        root.dataset.themePref = pref;
+        root.style.colorScheme = resolved;
 
-        const storedAccent = localStorage.getItem('accent');
         const accent =
           storedAccent && validAccents.includes(storedAccent)
             ? storedAccent
@@ -66,6 +72,25 @@ const defaultAccent = DEFAULT_ACCENT;
         });
       })();
     </script>
+    <style is:inline>
+      html {
+        background-color: #eff1f5;
+        color-scheme: light;
+      }
+      html.dark {
+        background-color: #1e1e2e;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.light) {
+          background-color: #1e1e2e;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <slot name="json-ld">
+      <JsonLd title={fullTitle} description={description} image={image} />
+    </slot>
   </head>
   <body>
     <div class="m-auto flex min-h-dvh max-w-180 flex-col px-6 pt-18 pb-6">

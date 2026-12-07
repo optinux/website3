@@ -50,28 +50,39 @@ const defaultMode = slateConfig.theme.mode;
   </button>
 </div>
 
+<style>
+  :global(html[data-theme-pref='auto']) [data-theme-indicator] {
+    left: 2px;
+  }
+
+  :global(html[data-theme-pref='light']) [data-theme-indicator] {
+    left: 30px;
+  }
+
+  :global(html[data-theme-pref='dark']) [data-theme-indicator] {
+    left: 58px;
+  }
+</style>
+
 <script>
   type ThemePref = 'auto' | 'light' | 'dark';
 
   const container = document.querySelector<HTMLElement>('[data-theme-select]');
   if (container) {
-    const indicator = container.querySelector<HTMLElement>('[data-theme-indicator]');
     const buttons = Array.from(
       container.querySelectorAll<HTMLButtonElement>('[data-theme-option]'),
     );
     const defaultTheme = (container.dataset.defaultTheme as ThemePref) || 'auto';
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-    const offsets: Record<ThemePref, string> = {
-      auto: '2px',
-      light: '30px',
-      dark: '58px',
-    };
-
     const getStoredPref = (): ThemePref => {
-      const value = localStorage.getItem('theme');
-      if (value === 'auto' || value === 'light' || value === 'dark') {
-        return value;
+      try {
+        const value = localStorage.getItem('theme');
+        if (value === 'auto' || value === 'light' || value === 'dark') {
+          return value;
+        }
+      } catch {
+        // Storage may be unavailable in restricted contexts.
       }
       return defaultTheme;
     };
@@ -82,10 +93,8 @@ const defaultMode = slateConfig.theme.mode;
       root.classList.toggle('dark', resolved === 'dark');
       root.classList.toggle('light', resolved === 'light');
       root.dataset.theme = resolved;
-
-      if (indicator) {
-        indicator.style.left = offsets[pref];
-      }
+      root.dataset.themePref = pref;
+      root.style.colorScheme = resolved;
 
       for (const button of buttons) {
         const active = button.dataset.themeOption === pref;
@@ -100,7 +109,11 @@ const defaultMode = slateConfig.theme.mode;
     for (const button of buttons) {
       button.addEventListener('click', () => {
         const pref = button.dataset.themeOption as ThemePref;
-        localStorage.setItem('theme', pref);
+        try {
+          localStorage.setItem('theme', pref);
+        } catch {
+          // Ignore storage write failures.
+        }
         applyTheme(pref);
       });
     }
