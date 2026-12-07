@@ -9,9 +9,6 @@ export default defineConfig({
   description: 'my very own digital purgatory 🙂‍↕️',
   lastModified: false,
   readTime: true,
-  footer: {
-    copyright: '>anywhere somewhere',
-  },
   socialLinks: [
     {
       icon: 'github',

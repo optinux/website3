@@ -8,12 +8,30 @@ interface Props {
 }
 
 const { copyright = slateConfig.footer?.copyright } = Astro.props;
+const hasSocialLinks = !!slateConfig.socialLinks?.length;
 ---
 
 <footer class="mt-auto">
-  {!!slateConfig.socialLinks?.length && <SocialLinks />}
-  <div class="mt-4 flex items-center justify-between gap-4">
-    <div class="text-ctp-overlay1 text-sm">{copyright}</div>
-    {slateConfig.theme.enableUserChange && <ThemeSelect />}
-  </div>
+  {
+    copyright ? (
+      <>
+        {hasSocialLinks && <SocialLinks />}
+        <div class="mt-4 flex items-center justify-between gap-4">
+          <div class="text-ctp-overlay1 text-sm">{copyright}</div>
+          {slateConfig.theme.enableUserChange && <ThemeSelect />}
+        </div>
+      </>
+    ) : (
+      (hasSocialLinks || slateConfig.theme.enableUserChange) && (
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          {hasSocialLinks && <SocialLinks />}
+          {slateConfig.theme.enableUserChange && (
+            <div class="ml-auto">
+              <ThemeSelect />
+            </div>
+          )}
+        </div>
+      )
+    )
+  }
 </footer>
