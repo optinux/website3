@@ -3,7 +3,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Catppuccin Latte (light) & Catppuccin Mocha (dark) with Mauve accent.
+ * Register --ctp-accent as an animatable <color> so switching accents
+ * smoothly interpolates text, borders, rings, and color-mix() fills site-wide.
+ */
+@property --ctp-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8839ef;
+}
+
+/*
+ * Catppuccin Latte (light) & Catppuccin Mocha (dark).
  * Palette reference: https://catppuccin.com/palette/
  */
 :root {
@@ -22,12 +32,22 @@
   --ctp-subtext1: #5c5f77;
   --ctp-text: #4c4f69;
 
-  --ctp-accent: #8839ef; /* Mauve */
-  --ctp-lavender: #7287fd;
+  --ctp-rosewater: #dc8a78;
+  --ctp-flamingo: #dd7878;
+  --ctp-pink: #ea76cb;
+  --ctp-mauve: #8839ef;
+  --ctp-red: #d20f39;
+  --ctp-maroon: #e64553;
   --ctp-peach: #fe640b;
   --ctp-yellow: #df8e1d;
-  --ctp-red: #d20f39;
   --ctp-green: #40a02b;
+  --ctp-teal: #179299;
+  --ctp-sky: #04a5e5;
+  --ctp-sapphire: #209fb5;
+  --ctp-blue: #1e66f5;
+  --ctp-lavender: #7287fd;
+
+  --ctp-accent: var(--ctp-mauve);
 }
 
 .dark {
@@ -46,12 +66,48 @@
   --ctp-subtext1: #bac2de;
   --ctp-text: #cdd6f4;
 
-  --ctp-accent: #cba6f7; /* Mauve */
-  --ctp-lavender: #b4befe;
+  --ctp-rosewater: #f5e0dc;
+  --ctp-flamingo: #f2cdcd;
+  --ctp-pink: #f5c2e7;
+  --ctp-mauve: #cba6f7;
+  --ctp-red: #f38ba8;
+  --ctp-maroon: #eba0ac;
   --ctp-peach: #fab387;
   --ctp-yellow: #f9e2af;
-  --ctp-red: #f38ba8;
   --ctp-green: #a6e3a1;
+  --ctp-teal: #94e2d5;
+  --ctp-sky: #89dceb;
+  --ctp-sapphire: #74c7ec;
+  --ctp-blue: #89b4fa;
+  --ctp-lavender: #b4befe;
+
+  --ctp-accent: var(--ctp-mauve);
+}
+
+/* Accent overrides (automatically resolve to Latte or Mocha flavor) */
+:root[data-accent='mauve'] { --ctp-accent: var(--ctp-mauve); }
+:root[data-accent='pink'] { --ctp-accent: var(--ctp-pink); }
+:root[data-accent='flamingo'] { --ctp-accent: var(--ctp-flamingo); }
+:root[data-accent='rosewater'] { --ctp-accent: var(--ctp-rosewater); }
+:root[data-accent='red'] { --ctp-accent: var(--ctp-red); }
+:root[data-accent='maroon'] { --ctp-accent: var(--ctp-maroon); }
+:root[data-accent='peach'] { --ctp-accent: var(--ctp-peach); }
+:root[data-accent='yellow'] { --ctp-accent: var(--ctp-yellow); }
+:root[data-accent='green'] { --ctp-accent: var(--ctp-green); }
+:root[data-accent='teal'] { --ctp-accent: var(--ctp-teal); }
+:root[data-accent='sky'] { --ctp-accent: var(--ctp-sky); }
+:root[data-accent='sapphire'] { --ctp-accent: var(--ctp-sapphire); }
+:root[data-accent='blue'] { --ctp-accent: var(--ctp-blue); }
+:root[data-accent='lavender'] { --ctp-accent: var(--ctp-lavender); }
+
+html.accent-ready {
+  transition: --ctp-accent 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.accent-ready {
+    transition: none;
+  }
 }
 
 @theme {

@@ -35,9 +35,12 @@ export default defineConfig({
         borderRadius: '0.75rem',
         borderColor: 'var(--ctp-surface0)',
         codeBackground: 'var(--ctp-mantle)',
+        focusBorder: 'var(--ctp-accent)',
         frames: {
           editorBackground: 'var(--ctp-mantle)',
           terminalBackground: 'var(--ctp-mantle)',
+          editorActiveTabForeground: 'var(--ctp-accent)',
+          editorActiveTabIndicatorTopColor: 'var(--ctp-accent)',
         },
       },
     }),

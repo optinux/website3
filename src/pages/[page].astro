@@ -47,9 +47,15 @@ const { Content, headings } = await render(entry);
     listClass="px-5 pt-44 pb-14"
     headings={headings}
   />
-</PageLayout>
 
-<script>
-  import { useCodeGroups } from 'remark-block-containers/useCodeGroups';
-  useCodeGroups();
-</script>
+  <script>
+    import { initHoverSounds, initWaveText } from '@/lib/prose-effects';
+    initHoverSounds();
+    initWaveText();
+  </script>
+
+  <script>
+    import { useCodeGroups } from 'remark-block-containers/useCodeGroups';
+    useCodeGroups();
+  </script>
+</PageLayout>
