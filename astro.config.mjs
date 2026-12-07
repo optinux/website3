@@ -1,7 +1,5 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-import svgr from 'vite-plugin-svgr';
-import tailwindcss from "@tailwindcss/vite";
+import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import remarkGemoji from 'remark-gemoji';
@@ -16,43 +14,41 @@ import { remarkModifiedTime } from './plugins/remark-modified-time';
 import { remarkReadingTime } from './plugins/remark-reading-time';
 import slateConfig from './slate.config';
 
-function computedIntegrations() {
-  const result = [astroExpressiveCode(), mdx(), react(), sitemap(slateConfig.sitemap)];
-
-  return result;
-}
-
-function generateAstroConfigure() {
-  const astroConfig = {
-    site: slateConfig.site,
-    integrations: computedIntegrations(),
-    markdown: {
-      remarkPlugins: [
-        remarkGemoji,
-        remarkMath,
-        codeImport,
-        remarkBlockContainers,
-      ],
-      rehypePlugins: [rehypeKatex, rehypeFigure],
-    },
-    vite: {
-      plugins: [
-        svgr(),
-        tailwindcss(),
-      ],
-    },
-  };
-
-  if (slateConfig.lastModified) {
-    astroConfig.markdown.remarkPlugins.push(remarkModifiedTime);
-  }
-
-  if (slateConfig.readTime) {
-    astroConfig.markdown.remarkPlugins.push(remarkReadingTime);
-  }
-
-  return astroConfig;
-}
+const remarkPlugins = [
+  remarkGemoji,
+  remarkMath,
+  codeImport,
+  remarkBlockContainers,
+  ...(slateConfig.lastModified ? [remarkModifiedTime] : []),
+  ...(slateConfig.readTime ? [remarkReadingTime] : []),
+];
 
 // https://astro.build/config
-export default defineConfig(generateAstroConfigure());
+export default defineConfig({
+  site: slateConfig.site,
+  integrations: [
+    astroExpressiveCode({
+      themes: ['catppuccin-latte', 'catppuccin-mocha'],
+      useDarkModeMediaQuery: false,
+      themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+      styleOverrides: {
+        borderRadius: '0.75rem',
+        borderColor: 'var(--ctp-surface0)',
+        codeBackground: 'var(--ctp-mantle)',
+        frames: {
+          editorBackground: 'var(--ctp-mantle)',
+          terminalBackground: 'var(--ctp-mantle)',
+        },
+      },
+    }),
+    mdx(),
+    sitemap(slateConfig.sitemap),
+  ],
+  markdown: {
+    remarkPlugins,
+    rehypePlugins: [rehypeKatex, rehypeFigure],
+  },
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

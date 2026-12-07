@@ -1,0 +1,19 @@
+---
+import ThemeSelect from '@/components/ThemeSelect.astro';
+import SocialLinks from '@/components/SocialLinks.astro';
+import slateConfig from '~@/slate.config';
+
+interface Props {
+  copyright?: string;
+}
+
+const { copyright = slateConfig.footer?.copyright } = Astro.props;
+---
+
+<footer class="mt-auto">
+  {!!slateConfig.socialLinks?.length && <SocialLinks />}
+  <div class="mt-4 flex items-center justify-between gap-4">
+    <div class="text-ctp-overlay1 text-sm">{copyright}</div>
+    {slateConfig.theme.enableUserChange && <ThemeSelect />}
+  </div>
+</footer>

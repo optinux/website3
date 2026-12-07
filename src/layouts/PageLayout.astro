@@ -1,0 +1,66 @@
+---
+import HeadMeta from '@/components/HeadMeta.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import JsonLd from '@/components/JsonLd.astro';
+import slateConfig from '~@/slate.config';
+import { getFullTitle } from '@/lib/utils';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = '',
+  description = slateConfig.description,
+  image = slateConfig.avatar ?? '/banner.png',
+} = Astro.props;
+
+const fullTitle = getFullTitle(title);
+const defaultThemeMode = slateConfig.theme.mode;
+---
+
+<!doctype html>
+<html lang={slateConfig.lang}>
+  <head>
+    <HeadMeta title={fullTitle} description={description} image={image} />
+    <slot name="json-ld">
+      <JsonLd title={fullTitle} description={description} image={image} />
+    </slot>
+    <script is:inline define:vars={{ defaultThemeMode }}>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const pref =
+          stored === 'light' || stored === 'dark' || stored === 'auto'
+            ? stored
+            : defaultThemeMode;
+        const resolved =
+          pref === 'auto'
+            ? window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : pref;
+        const root = document.documentElement;
+        root.classList.toggle('dark', resolved === 'dark');
+        root.classList.toggle('light', resolved === 'light');
+        root.dataset.theme = resolved;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="m-auto flex min-h-dvh max-w-180 flex-col px-6 pt-18 pb-6">
+      <slot name="header">
+        <Header />
+      </slot>
+      <main class="flex-1">
+        <slot />
+      </main>
+      <slot name="footer">
+        <Footer />
+      </slot>
+    </div>
+  </body>
+</html>

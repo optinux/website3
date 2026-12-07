@@ -1,0 +1,60 @@
+---
+import slateConfig from '~@/slate.config';
+import { getAboutEntry } from '@/lib/content';
+
+interface Props {
+  avatar?: string;
+}
+
+const { avatar = slateConfig.avatar } = Astro.props;
+const aboutEntry = await getAboutEntry();
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHome = currentPath === '/';
+const isAbout = currentPath === '/about';
+---
+
+<header class="mb-9 flex items-center justify-between gap-4">
+  <a
+    href="/"
+    aria-label={slateConfig.title}
+    class="group block h-14 w-14 shrink-0 rounded-full"
+  >
+    <img
+      class="border-ctp-base bg-ctp-mantle outline-ctp-surface1 group-hover:outline-ctp-accent block h-full w-full rounded-full border-2 object-cover shadow-xs outline-1 transition-all"
+      src={avatar}
+      alt={slateConfig.title}
+      draggable="false"
+    />
+  </a>
+
+  {
+    aboutEntry && (
+      <nav aria-label="Primary" class="flex items-center gap-5 text-sm">
+        <a
+          href="/"
+          aria-current={isHome ? 'page' : undefined}
+          class:list={[
+            'transition-colors',
+            isHome
+              ? 'text-ctp-accent font-medium'
+              : 'text-ctp-subtext0 hover:text-ctp-accent',
+          ]}
+        >
+          Posts
+        </a>
+        <a
+          href="/about"
+          aria-current={isAbout ? 'page' : undefined}
+          class:list={[
+            'transition-colors',
+            isAbout
+              ? 'text-ctp-accent font-medium'
+              : 'text-ctp-subtext0 hover:text-ctp-accent',
+          ]}
+        >
+          {aboutEntry.data.title}
+        </a>
+      </nav>
+    )
+  }
+</header>

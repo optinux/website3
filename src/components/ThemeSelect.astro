@@ -1,0 +1,114 @@
+---
+import DesktopIcon from '@/assets/icons/desktop.svg';
+import SunIcon from '@/assets/icons/sun.svg';
+import MoonIcon from '@/assets/icons/moon.svg';
+import slateConfig from '~@/slate.config';
+
+const defaultMode = slateConfig.theme.mode;
+---
+
+<div
+  data-theme-select
+  data-default-theme={defaultMode}
+  class="bg-ctp-mantle border-ctp-surface0 relative flex items-center rounded-full border p-0.5"
+  role="radiogroup"
+  aria-label="Theme"
+>
+  <div
+    data-theme-indicator
+    class="bg-ctp-base ring-ctp-accent/30 transition-left absolute top-0.5 left-0.5 h-7 w-7 rounded-full shadow-xs ring-1 duration-200"
+  />
+  <button
+    type="button"
+    data-theme-option="auto"
+    role="radio"
+    aria-label="System theme"
+    aria-checked="false"
+    class="text-ctp-subtext0 hover:text-ctp-text relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors"
+  >
+    <DesktopIcon class="h-4 w-4" />
+  </button>
+  <button
+    type="button"
+    data-theme-option="light"
+    role="radio"
+    aria-label="Light theme (Catppuccin Latte)"
+    aria-checked="false"
+    class="text-ctp-subtext0 hover:text-ctp-text relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors"
+  >
+    <SunIcon class="h-4 w-4" />
+  </button>
+  <button
+    type="button"
+    data-theme-option="dark"
+    role="radio"
+    aria-label="Dark theme (Catppuccin Mocha)"
+    aria-checked="false"
+    class="text-ctp-subtext0 hover:text-ctp-text relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors"
+  >
+    <MoonIcon class="h-4 w-4" />
+  </button>
+</div>
+
+<script>
+  type ThemePref = 'auto' | 'light' | 'dark';
+
+  const container = document.querySelector<HTMLElement>('[data-theme-select]');
+  if (container) {
+    const indicator = container.querySelector<HTMLElement>('[data-theme-indicator]');
+    const buttons = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[data-theme-option]'),
+    );
+    const defaultTheme = (container.dataset.defaultTheme as ThemePref) || 'auto';
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const offsets: Record<ThemePref, string> = {
+      auto: '2px',
+      light: '30px',
+      dark: '58px',
+    };
+
+    const getStoredPref = (): ThemePref => {
+      const value = localStorage.getItem('theme');
+      if (value === 'auto' || value === 'light' || value === 'dark') {
+        return value;
+      }
+      return defaultTheme;
+    };
+
+    const applyTheme = (pref: ThemePref) => {
+      const resolved = pref === 'auto' ? (mediaQuery.matches ? 'dark' : 'light') : pref;
+      const root = document.documentElement;
+      root.classList.toggle('dark', resolved === 'dark');
+      root.classList.toggle('light', resolved === 'light');
+      root.dataset.theme = resolved;
+
+      if (indicator) {
+        indicator.style.left = offsets[pref];
+      }
+
+      for (const button of buttons) {
+        const active = button.dataset.themeOption === pref;
+        button.setAttribute('aria-checked', String(active));
+        button.classList.toggle('text-ctp-accent', active);
+        button.classList.toggle('text-ctp-subtext0', !active);
+      }
+    };
+
+    applyTheme(getStoredPref());
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const pref = button.dataset.themeOption as ThemePref;
+        localStorage.setItem('theme', pref);
+        applyTheme(pref);
+      });
+    }
+
+    mediaQuery.addEventListener('change', () => {
+      if (getStoredPref() === 'auto') {
+        applyTheme('auto');
+      }
+    });
+  }
+</script>

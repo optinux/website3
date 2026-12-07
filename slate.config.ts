@@ -1,7 +1,4 @@
-/*
- * @file Theme configuration
- */
-import { defineConfig } from './src/helpers/config-helper';
+import { defineConfig } from './src/lib/config';
 
 export default defineConfig({
   theme: { mode: 'auto', enableUserChange: true },
@@ -18,7 +15,8 @@ export default defineConfig({
   socialLinks: [
     {
       icon: 'github',
-      link: 'https://github.com/optinux/'
+      link: 'https://github.com/optinux/',
+      ariaLabel: 'GitHub',
     },
-]
+  ],
 });

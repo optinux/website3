@@ -3,6 +3,7 @@
   "include": [
     ".astro/types.d.ts",
     "src",
+    "plugins",
     "slate.config.ts"
   ],
   "exclude": [
@@ -12,11 +13,9 @@
   "compilerOptions": {
     "strictNullChecks": true,
     "baseUrl": ".",
-    "jsx": "react-jsx",
     "paths": {
       "@/*": ["src/*"],
       "~@/*": ["./*"]
-    },
-    "jsxImportSource": "react",
+    }
   }
 }

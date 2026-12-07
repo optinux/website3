@@ -1,0 +1,78 @@
+---
+import slateConfig from '~@/slate.config';
+import type { SocialLink, SocialLinkIconName } from '@/lib/config';
+
+import dribbbleIcon from '@/assets/icons/dribbble.svg?raw';
+import facebookIcon from '@/assets/icons/facebook.svg?raw';
+import figmaIcon from '@/assets/icons/figma.svg?raw';
+import githubIcon from '@/assets/icons/github.svg?raw';
+import instagramIcon from '@/assets/icons/instagram.svg?raw';
+import linkIcon from '@/assets/icons/link.svg?raw';
+import mailIcon from '@/assets/icons/mail.svg?raw';
+import notionIcon from '@/assets/icons/notion.svg?raw';
+import rssIcon from '@/assets/icons/rss.svg?raw';
+import threadsIcon from '@/assets/icons/threads.svg?raw';
+import xIcon from '@/assets/icons/x.svg?raw';
+import youtubeIcon from '@/assets/icons/youtube.svg?raw';
+
+const ICON_SVGS: Record<SocialLinkIconName, string> = {
+  dribbble: dribbbleIcon,
+  facebook: facebookIcon,
+  figma: figmaIcon,
+  github: githubIcon,
+  instagram: instagramIcon,
+  link: linkIcon,
+  mail: mailIcon,
+  notion: notionIcon,
+  rss: rssIcon,
+  threads: threadsIcon,
+  x: xIcon,
+  youtube: youtubeIcon,
+};
+
+function toSvgDataUri(svg: string): string {
+  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+}
+
+interface Props {
+  class?: string;
+  list?: SocialLink[];
+}
+
+const { class: className, list = slateConfig.socialLinks ?? [] } = Astro.props;
+
+const items = list.map((item) => {
+  const rawSvg = typeof item.icon === 'string' ? ICON_SVGS[item.icon] : item.icon.svg;
+  return {
+    link: item.link,
+    ariaLabel: item.ariaLabel ?? (typeof item.icon === 'string' ? item.icon : 'Social link'),
+    iconUrl: toSvgDataUri(rawSvg),
+  };
+});
+---
+
+<section class:list={['flex flex-wrap items-center gap-6', className]}>
+  {
+    items.map((item) => (
+      <a
+        class="text-ctp-subtext0 hover:text-ctp-accent h-5 w-5 cursor-pointer transition-colors"
+        href={item.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={item.ariaLabel}
+      >
+        <span
+          class="social-icon block h-full w-full bg-current"
+          style={`--icon: url('${item.iconUrl}')`}
+        />
+      </a>
+    ))
+  }
+</section>
+
+<style>
+  .social-icon {
+    mask: var(--icon) no-repeat center / contain;
+    -webkit-mask: var(--icon) no-repeat center / contain;
+  }
+</style>

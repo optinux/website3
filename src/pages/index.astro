@@ -1,87 +1,135 @@
 ---
-import { getCollection } from 'astro:content';
-import PageLayout from '@/components/layouts/PageLayout.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
 import slateConfig from '~@/slate.config';
+import { getPublishedPosts, getTagCounts } from '@/lib/content';
+import { formatDate } from '@/lib/utils';
 
-const postCollection = await getCollection('post', ({ data }) => {
-  return import.meta.env.DEV || data.draft !== true;
-});
+const postEntries = await getPublishedPosts();
+const tags = getTagCounts(postEntries);
 
-const tagCounts = postCollection.reduce<Record<string, number>>(
-  (res, post) => {
-    const postTags = post.data.tags;
-    if (!postTags || !postTags.length) return res;
-    postTags.forEach((tag) => {
-      if (tag.trim() === '') return;
-
-      if (res[tag]) {
-        res[tag]++;
-      } else {
-        res[tag] = 1;
-      }
-    });
-    return res;
-  },
-  {
-    All: postCollection.length,
-  },
-);
-
-const tags = Object.keys(tagCounts).map((tag) => ({
-  name: tag,
-  count: tagCounts[tag],
+const posts = postEntries.map((post) => ({
+  id: post.id,
+  url: `/blog/${post.id}`,
+  title: post.data.title,
+  tags: post.data.tags?.map((tag) => tag.trim()).filter(Boolean) ?? [],
+  formattedDate: formatDate(post.data.pubDate),
 }));
-
-const posts = [...postCollection]
-  .sort((a, b) => b.data.pubDate!.getTime() - a.data.pubDate!.getTime())
-  .map((post) => ({
-    id: post.id,
-    slug: post.slug,
-    url: `/blog/${post.slug}`,
-    data: post.data,
-  }));
 ---
 
 <PageLayout>
   <section class="relative mb-16">
-    <h3 class="text-[40px] font-semibold leading-tight text-slate12">
+    <h1 class="text-ctp-text text-[40px] leading-tight font-semibold">
       {slateConfig.title}
-    </h3>
-    <p class="text-xl text-slate10">{slateConfig.description}</p>
+    </h1>
+    <p class="text-ctp-subtext0 mt-1 text-xl">{slateConfig.description}</p>
   </section>
 
   <section class="mb-16">
-    <div class="text-base text-slate12">
+    <div class="text-ctp-text text-base" data-post-list>
       {
         posts.map((item) => (
-          <a class="flex cursor-pointer flex-col justify-between rounded-lg py-2.5 transition-all active:scale-[0.995] active:bg-slate4 sm:flex-row sm:items-center sm:px-2 sm:hover:bg-slate3" href={item.url} title={item.data.title}>
-            <span class="shrink-0">{item.data.title}</span>
-            <span class="mx-8 hidden h-px w-full grow border-t border-dashed border-slate6 sm:flex" />
-            <span class="shrink-0 text-slate8">
-              {item.data.pubDate?.toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-              })}
+          <a
+            class="group active:bg-ctp-surface0 sm:hover:bg-ctp-mantle flex cursor-pointer flex-col justify-between rounded-lg py-2.5 transition-all active:scale-[0.995] sm:flex-row sm:items-center sm:px-2"
+            href={item.url}
+            title={item.title}
+            data-post-item
+            data-tags={JSON.stringify(item.tags)}
+          >
+            <span class="group-hover:text-ctp-accent shrink-0 transition-colors">
+              {item.title}
             </span>
+            <span class="border-ctp-surface1 group-hover:border-ctp-accent/40 mx-8 hidden h-px w-full grow border-t border-dashed transition-colors sm:flex" />
+            <span class="text-ctp-overlay1 shrink-0">{item.formattedDate}</span>
           </a>
         ))
       }
     </div>
   </section>
 
-  <!-- S 标签 -->
-  <section class="mb-16">
-    <ul class="flex flex-wrap gap-2 text-base text-slate10">
-      {
-        tags.map(({ name, count }) => (
-          <li class="block cursor-pointer rounded-full bg-slate3 px-4 py-2 text-slate10 transition-all hover:bg-slate4 hover:text-slate11">
-            {name}
-            <sup class="text-[10px] text-slate8">{count}</sup>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-  <!-- E 标签 -->
+  {
+    tags.length > 1 && (
+      <section class="mb-16" aria-label="Filter posts by tag">
+        <ul class="flex flex-wrap gap-2 text-base" data-tag-list>
+          {tags.map(({ name, count }, index) => (
+            <li>
+              <button
+                type="button"
+                data-tag-button={name}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                class:list={[
+                  'block cursor-pointer rounded-full px-4 py-2 transition-all',
+                  index === 0
+                    ? 'bg-ctp-accent/15 text-ctp-accent ring-ctp-accent/35 ring-1'
+                    : 'bg-ctp-mantle text-ctp-subtext0 hover:bg-ctp-surface0/70 hover:text-ctp-accent',
+                ]}
+              >
+                {name}
+                <sup
+                  data-tag-count
+                  class:list={[
+                    'ml-0.5 text-[10px]',
+                    index === 0 ? 'text-ctp-accent/80' : 'text-ctp-overlay1',
+                  ]}
+                >
+                  {count}
+                </sup>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </PageLayout>
+
+<script>
+  const tagButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-tag-button]'),
+  );
+  const postItems = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-post-item]'),
+  );
+
+  if (tagButtons.length && postItems.length) {
+    const activeClasses = [
+      'bg-ctp-accent/15',
+      'text-ctp-accent',
+      'ring-1',
+      'ring-ctp-accent/35',
+    ];
+    const inactiveClasses = [
+      'bg-ctp-mantle',
+      'text-ctp-subtext0',
+      'hover:bg-ctp-surface0/70',
+      'hover:text-ctp-accent',
+    ];
+
+    const selectTag = (selectedTag: string) => {
+      for (const button of tagButtons) {
+        const isActive = button.dataset.tagButton === selectedTag;
+        button.setAttribute('aria-pressed', String(isActive));
+        button.classList.remove(...(isActive ? inactiveClasses : activeClasses));
+        button.classList.add(...(isActive ? activeClasses : inactiveClasses));
+
+        const countEl = button.querySelector<HTMLElement>('[data-tag-count]');
+        if (countEl) {
+          countEl.classList.toggle('text-ctp-accent/80', isActive);
+          countEl.classList.toggle('text-ctp-overlay1', !isActive);
+        }
+      }
+
+      for (const item of postItems) {
+        const itemTags: string[] = JSON.parse(item.dataset.tags ?? '[]');
+        const visible = selectedTag === 'All' || itemTags.includes(selectedTag);
+        item.classList.toggle('hidden', !visible);
+      }
+    };
+
+    for (const button of tagButtons) {
+      button.addEventListener('click', () => {
+        const tag = button.dataset.tagButton ?? 'All';
+        selectTag(tag);
+      });
+    }
+  }
+</script>

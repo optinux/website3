@@ -1,18 +1,9 @@
 {
-  "name": "slate-blog",
-  "version": "1.0.0",
-  "description": "Pure thoughts, simple stories",
+  "name": "website3",
+  "version": "2.0.0",
+  "description": "optinux' space",
   "type": "module",
-  "homepage": "https://github.com/leezhian/simple-blog.git",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/leezhian/simple-blog.git"
-  },
-  "bugs": {
-    "url": "https://github.com/leezhian/simple-blog.git/issues"
-  },
   "sideEffects": false,
-  "author": "kim, bluepikachu",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -28,21 +19,13 @@
   "dependencies": {
     "@astrojs/check": "^0.9.4",
     "@astrojs/mdx": "^4.0.8",
-    "@astrojs/react": "^4.2.0",
     "@astrojs/rss": "^4.0.11",
     "@astrojs/sitemap": "^3.2.1",
-    "@radix-ui/colors": "^3.0.0",
     "@tailwindcss/vite": "^4.0.3",
     "@types/node": "^22.8.4",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
     "astro": "^5.2.5",
     "astro-expressive-code": "^0.37.1",
-    "classnames": "^2.5.1",
-    "dayjs": "^1.11.13",
     "mdast-util-to-string": "^4.0.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
     "reading-time": "^1.5.0",
     "rehype-figure": "^1.0.1",
     "rehype-katex": "^7.0.1",
@@ -53,8 +36,7 @@
     "sanitize-html": "^2.14.0",
     "sharp": "^0.33.5",
     "tailwindcss": "^4.0.3",
-    "typescript": "^5.6.3",
-    "vite-plugin-svgr": "^4.2.0"
+    "typescript": "^5.6.3"
   },
   "devDependencies": {
     "@eslint/js": "9.14.0",

@@ -1,0 +1,44 @@
+---
+interface Props {
+  href?: string;
+  target?: string;
+  class?: string;
+  id?: string;
+  ariaLabel?: string;
+  block?: boolean;
+}
+
+const {
+  href,
+  target,
+  class: className,
+  id,
+  ariaLabel,
+  block = false,
+} = Astro.props;
+
+const classes = [
+  'min-w-16 cursor-pointer touch-manipulation select-none rounded-full border border-ctp-surface0 bg-ctp-mantle px-4 py-2 text-center text-base text-ctp-subtext1 transition-all duration-200 ease-in-out hover:border-ctp-accent/40 hover:bg-ctp-surface0/70 hover:text-ctp-accent active:scale-95',
+  block ? 'block w-full' : 'inline-block',
+  className,
+];
+---
+
+{
+  href ? (
+    <a
+      id={id}
+      href={href}
+      target={target}
+      rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+      aria-label={ariaLabel}
+      class:list={classes}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button id={id} type="button" aria-label={ariaLabel} class:list={classes}>
+      <slot />
+    </button>
+  )
+}
